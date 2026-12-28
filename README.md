@@ -25,7 +25,7 @@ Start the playground on the sample counter:
 npx --yes "@grok/agent-sdk@0.7.8" dev /Users/ziauddin/devteam-ai
 ```
 
-To read a local folder without restarting, name the absolute path in chat. Example: read `/Users/ziauddin/Desktop/android_project/falls-android-beanstalk` and say whether delete-account exists.
+To read a local folder without restarting, name the project in chat. Example: check the medicentrix mobile app and say whether delete-account exists. Nested Desktop folders such as `react_native` are included.
 
 You can also start the playground on one project. Replace the path with the project you want it to read:
 
@@ -34,6 +34,8 @@ DEVTEAM_REPO=/Users/ziauddin/Desktop/spalive-api npx --yes "@grok/agent-sdk@0.7.
 ```
 
 Open `http://127.0.0.1:3000/playground`.
+
+The playground lists every model on the signed-in Cursor account. On a chat, the picker sits in the message box. On the Agent overview, it sits in the Model row. On Runs, Evaluations, and Logs, it sits in the header beside New Chat. Pick a model, and any of its options, before you send a message. The next turn uses that choice. Planner, Developer, and Reviewer inherit it.
 
 On the sample, ask: add a `subtract` method to the counter and a test for it.
 On a real project, describe the change in that project's own files.

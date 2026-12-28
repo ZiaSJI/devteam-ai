@@ -7,8 +7,9 @@ export default defineTool({
   description: prompt`
     Find a local project folder on this computer from a name the user said.
     Use this when the request names a project or folder without an absolute path.
-    Example queries: falls android beanstalk, android project folder.
-    Returns matching absolute directories. Does not edit files.
+    Searches Desktop and nested folders such as Desktop/react_native.
+    Example queries: medicentrix mobile app, falls android beanstalk.
+    Returns matching absolute directories, best match first. Does not edit files.
   `,
   inputSchema: z.object({
     query: z.string().min(1).max(200),
