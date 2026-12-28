@@ -1,8 +1,10 @@
 # DevTeam AI
 
-DevTeam AI is a hub over the local projects on your machine. Ask one question. It finds which repos are involved, compares how each one works today, stores a plan, and after you approve it writes markdown briefs. Open each brief in Cursor and implement that repo there.
+DevTeam AI is a read-only hub over the local projects on your machine. Ask one question. It finds which repos are involved, reads the code, and cites `path:line`. For a change that may span apps, it compares how each repo works today, stores a plan, and waits. After you approve, it writes markdown briefs. Open each brief in Cursor and implement that repo there.
 
-Each person runs their own copy. Project lookup reads folders on the computer that is running the agent. A hosted link cannot see another person's disk.
+Use it when a question may cross more than one folder: a mobile app and a web repo, a client and an API, or a store listing and the in-app path. Cursor is the place to edit one repo. This hub is the place to see which repos a behavior actually touches before anyone changes code.
+
+Each person runs their own copy. Project lookup reads folders on the computer that is running the agent. A hosted link cannot see another person's disk. The hub does not edit the target repos and does not run tests.
 
 ## Jobs
 

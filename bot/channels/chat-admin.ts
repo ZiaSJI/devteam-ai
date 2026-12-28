@@ -6,6 +6,7 @@ import * as z from "zod/v4";
 import { listAccountModels, selectAccountModel } from "../lib/cursor-models.js";
 import { deleteLocalChat } from "../lib/delete-chat.js";
 import { PLAYGROUND_DELETE_UI } from "../lib/playground-delete-ui.js";
+import { PLAYGROUND_INTRO_UI } from "../lib/playground-intro-ui.js";
 import { PLAYGROUND_MODEL_UI } from "../lib/playground-model-ui.js";
 import {
   applyRuntimeModel,
@@ -15,6 +16,7 @@ import {
 } from "../lib/runtime-model.js";
 
 const DELETE_SCRIPT_MARKER = "data-devteam-delete-chat";
+const INTRO_SCRIPT_MARKER = "data-devteam-intro";
 const MODEL_SCRIPT_MARKER = "data-devteam-model-picker";
 const MODEL_KV_KEY = "devteam:selected-model";
 const require = createRequire(import.meta.url);
@@ -22,7 +24,7 @@ const require = createRequire(import.meta.url);
 export default defineChannel({
   routes: [
     GET("/overlay/:file", {
-      description: "Playground overlays for chat delete and model selection",
+      description: "Playground overlays for chat delete, model selection, and intro copy",
       querySchema: z.object({}),
       handler: async (_request, { params }) => {
         if (params.file === "overlay.js") {
@@ -30,6 +32,9 @@ export default defineChannel({
         }
         if (params.file === "model.js") {
           return javascript(PLAYGROUND_MODEL_UI);
+        }
+        if (params.file === "intro.js") {
+          return javascript(PLAYGROUND_INTRO_UI);
         }
         return new Response("Not found", { status: 404 });
       },
@@ -161,12 +166,16 @@ async function injectPlaygroundScripts(): Promise<void> {
     const html = await readFile(indexPath, "utf8");
     const next = ensureScript(
       ensureScript(
-        html,
-        DELETE_SCRIPT_MARKER,
-        `    <script ${DELETE_SCRIPT_MARKER} src="/devteam-ai/v1/channels/chat-admin/overlay/overlay.js"></script>\n`,
+        ensureScript(
+          html,
+          DELETE_SCRIPT_MARKER,
+          `    <script ${DELETE_SCRIPT_MARKER} src="/devteam-ai/v1/channels/chat-admin/overlay/overlay.js"></script>\n`,
+        ),
+        MODEL_SCRIPT_MARKER,
+        `    <script ${MODEL_SCRIPT_MARKER} src="/devteam-ai/v1/channels/chat-admin/overlay/model.js"></script>\n`,
       ),
-      MODEL_SCRIPT_MARKER,
-      `    <script ${MODEL_SCRIPT_MARKER} src="/devteam-ai/v1/channels/chat-admin/overlay/model.js"></script>\n`,
+      INTRO_SCRIPT_MARKER,
+      `    <script ${INTRO_SCRIPT_MARKER} src="/devteam-ai/v1/channels/chat-admin/overlay/intro.js"></script>\n`,
     );
     if (next !== html) {
       await writeFile(indexPath, next);

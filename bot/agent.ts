@@ -5,7 +5,7 @@ import { runtimeModel } from "./lib/runtime-model.js";
 export default defineAgent({
   name: "DevTeam AI",
   description:
-    "Project hub over local repos. Finds every project a question touches, stores a gated plan, then writes Cursor markdown briefs. Does not apply changes.",
+    "Read-only hub for the local projects on this computer. Audit one repo, or find every repo a change touches, then write Cursor briefs after you approve.",
   // Shared object: the playground picker mutates it, and the next turn reads it.
   model: runtimeModel,
   local: { sandbox: true },

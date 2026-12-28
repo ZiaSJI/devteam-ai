@@ -2,7 +2,7 @@
   "name": "devteam-ai",
   "private": true,
   "type": "module",
-  "description": "Project hub over local repos. Plans a change across them and writes Cursor markdown briefs without applying it.",
+  "description": "Read-only hub for local projects. Audits one repo or plans a change across several, then writes Cursor briefs without applying it.",
   "engines": {
     "node": ">=22.13.0"
   },
