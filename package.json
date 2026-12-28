@@ -2,7 +2,7 @@
   "name": "devteam-ai",
   "private": true,
   "type": "module",
-  "description": "DevTeam AI coordinates Planner, Developer, and Reviewer and proposes changes without applying them.",
+  "description": "Read-only change desk. Audits a named local project or proposes a gated change packet without applying it.",
   "scripts": {
     "check": "tsc --noEmit",
     "dev": "agent-sdk dev"

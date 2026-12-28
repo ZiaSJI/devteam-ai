@@ -7,7 +7,7 @@ export default defineTool({
   description: prompt`
     Find a local project folder on this computer from a name the user said.
     Use this when the request names a project or folder without an absolute path.
-    Searches Desktop and nested folders such as Desktop/react_native.
+    Searches Desktop and nested folders, plus any absolute folders in DEVTEAM_SEARCH_ROOTS.
     Example queries: medicentrix mobile app, falls android beanstalk.
     Returns matching absolute directories, best match first. Does not edit files.
   `,

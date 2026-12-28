@@ -5,7 +5,7 @@ import { runtimeModel } from "./lib/runtime-model.js";
 export default defineAgent({
   name: "DevTeam AI",
   description:
-    "Coordinates Planner, Developer, and Reviewer. Returns a plan, a proposed patch, an independent review, and a test plan. Does not apply changes.",
+    "Read-only change desk. Audits a named project with file evidence, or coordinates Planner, Developer, and Reviewer for a gated change packet. Does not apply changes.",
   // Shared object: the playground picker mutates it, and the next turn reads it.
   model: runtimeModel,
   local: { sandbox: true },

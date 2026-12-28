@@ -1,11 +1,10 @@
 import { readdir } from "node:fs/promises";
 import { homedir } from "node:os";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { delimiter, isAbsolute, join, relative, resolve } from "node:path";
 import { diskFs, openRepoRoot } from "./disk-fs.js";
 
 const MAX_HITS = 40;
 const SEARCH_DEPTH = 3;
-const SEARCH_ROOTS = [join(homedir(), "Desktop")];
 const SKIP_DIRS = new Set([
   "node_modules",
   "dist",
@@ -75,7 +74,7 @@ export async function findLocalProjects(query: string): Promise<string[]> {
     return [];
   }
   const found = new Map<string, number>();
-  for (const root of SEARCH_ROOTS) {
+  for (const root of searchRoots()) {
     await collectMatches(root, 1, query, needle, tokens, found);
   }
   return [...found.entries()]
@@ -154,6 +153,21 @@ function significantTokens(query: string): string[] {
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter((token) => token.length >= 4 && !STOP_WORDS.has(token));
+}
+
+function searchRoots(): string[] {
+  const roots = [join(homedir(), "Desktop")];
+  const extra = process.env.DEVTEAM_SEARCH_ROOTS;
+  if (extra === undefined || extra.trim() === "") {
+    return roots;
+  }
+  for (const part of extra.split(delimiter)) {
+    const trimmed = part.trim();
+    if (trimmed !== "" && isAbsolute(trimmed) && !roots.includes(trimmed)) {
+      roots.push(trimmed);
+    }
+  }
+  return roots;
 }
 
 function skipDir(name: string): boolean {

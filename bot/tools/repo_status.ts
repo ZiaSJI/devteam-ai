@@ -1,6 +1,7 @@
 import { prompt } from "@grok/agent-sdk";
 import { defineTool } from "@grok/agent-sdk/tools";
 import { openRepoRoot, resolveRepoRoot } from "../lib/disk-fs.js";
+import { localRepoKey } from "../lib/local-project.js";
 
 export default defineTool({
   description: prompt`
@@ -11,8 +12,10 @@ export default defineTool({
     This tool does not change files.
   `,
   effect: "read",
-  async execute() {
-    const configured = resolveRepoRoot(process.env.DEVTEAM_REPO);
+  async execute(_input, ctx) {
+    const stored = await ctx.host.kv.get(localRepoKey(ctx.session.id));
+    const configured =
+      typeof stored === "string" ? stored : resolveRepoRoot(process.env.DEVTEAM_REPO);
     if (configured === null) {
       return {
         mode: "sample" as const,
