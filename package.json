@@ -2,10 +2,14 @@
   "name": "devteam-ai",
   "private": true,
   "type": "module",
-  "description": "Read-only change desk. Audits a named local project or proposes a gated change packet without applying it.",
+  "description": "Project hub over local repos. Plans a change across them and writes Cursor markdown briefs without applying it.",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "check": "tsc --noEmit",
-    "dev": "agent-sdk dev"
+    "dev": "agent-sdk dev",
+    "validate": "agent-sdk validate --dir ."
   },
   "dependencies": {
     "@grok/agent-sdk": "^0.7.8",

@@ -52,6 +52,32 @@ export function planProjectPath(taskId: string): string {
   return `plans/${planFileName(taskId)}`;
 }
 
+const BRIEF_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}\.md$/;
+
+export function isBriefFileName(name: string): boolean {
+  return BRIEF_FILE.test(name) && !name.includes("..");
+}
+
+/** Session file path for one Cursor brief. */
+export function briefFilePath(taskId: string, fileName: string): string {
+  if (!isPlanTaskId(taskId)) {
+    throw new Error(
+      "taskId must be a slug of letters, numbers, dots, underscores, or hyphens so briefs can be stored.",
+    );
+  }
+  if (!isBriefFileName(fileName)) {
+    throw new Error(
+      "Brief file names must be a slug ending in .md, such as index.md or my-app.md.",
+    );
+  }
+  return `briefs/${taskId}/${fileName}`;
+}
+
+/** Path the reviewer reads for one stored brief. */
+export function briefProjectPath(taskId: string, fileName: string): string {
+  return `plans/${briefFilePath(taskId, fileName)}`;
+}
+
 /**
  * The project the Planner, Developer, and Reviewer read.
  * `DEVTEAM_REPO` mounts that directory read-only at `/repo`.

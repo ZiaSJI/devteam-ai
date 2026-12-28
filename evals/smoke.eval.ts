@@ -1,7 +1,7 @@
 import { defineEval, includes } from "@grok/agent-sdk/evals";
 
 export default defineEval({
-  tags: ["smoke"],
+  tags: ["smoke", "portable"],
   description:
     "A new task stores a plan and waits for approval before Developer runs.",
   async test(t) {

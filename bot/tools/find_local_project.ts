@@ -7,8 +7,8 @@ export default defineTool({
   description: prompt`
     Find a local project folder on this computer from a name the user said.
     Use this when the request names a project or folder without an absolute path.
-    Searches Desktop and nested folders, plus any absolute folders in DEVTEAM_SEARCH_ROOTS.
-    Example queries: medicentrix mobile app, falls android beanstalk.
+    Searches Desktop, Documents, Projects, and other common home folders, plus any absolute folders in DEVTEAM_SEARCH_ROOTS.
+    Example queries: checkout folder name, mobile app, api.
     Returns matching absolute directories, best match first. Does not edit files.
   `,
   inputSchema: z.object({

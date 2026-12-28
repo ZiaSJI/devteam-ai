@@ -3,6 +3,7 @@ export type WorkflowLedger = {
   taskId: string;
   plan: string | null;
   planApproval: string | null;
+  briefs: string | null;
   patch: string | null;
   review: string | null;
   testPlan: string | null;
@@ -11,6 +12,7 @@ export type WorkflowLedger = {
 export type WorkflowStage =
   | "plan"
   | "plan_approval"
+  | "briefs"
   | "patch"
   | "review"
   | "test_plan";
@@ -21,6 +23,7 @@ export type StageResult =
 
 const ARTIFACT_KIND: Partial<Record<WorkflowStage, string>> = {
   plan: "plan",
+  briefs: "briefs",
   patch: "patch",
   review: "review",
   test_plan: "test-plan",
@@ -47,7 +50,8 @@ export function clearedArtifactKinds(stage: WorkflowStage): string[] {
   switch (stage) {
     case "plan":
     case "plan_approval":
-      return ["patch", "review", "test-plan"];
+      return ["briefs", "patch", "review", "test-plan"];
+    case "briefs":
     case "patch":
       return ["review", "test-plan"];
     case "review":
@@ -62,6 +66,7 @@ export function emptyLedger(taskId: string): WorkflowLedger {
     taskId,
     plan: null,
     planApproval: null,
+    briefs: null,
     patch: null,
     review: null,
     testPlan: null,
@@ -77,6 +82,7 @@ export function readLedger(value: unknown, taskId: string): WorkflowLedger {
     taskId,
     plan: textOrNull(record.plan),
     planApproval: textOrNull(record.planApproval),
+    briefs: textOrNull(record.briefs),
     patch: textOrNull(record.patch),
     review: textOrNull(record.review),
     testPlan: textOrNull(record.testPlan),
@@ -84,8 +90,8 @@ export function readLedger(value: unknown, taskId: string): WorkflowLedger {
 }
 
 /**
- * Advance one stage. A new plan drops every later stage. A patch, review,
- * or test plan is refused until the previous stage is stored.
+ * Advance one stage. A new plan drops every later stage. Briefs, a review,
+ * or a test plan is refused until the previous stage is stored.
  */
 export function applyStage(
   current: WorkflowLedger,
@@ -112,6 +118,27 @@ export function applyStage(
       ledger: {
         ...current,
         planApproval: body,
+        briefs: null,
+        patch: null,
+        review: null,
+        testPlan: null,
+      },
+    };
+  }
+
+  if (stage === "briefs") {
+    if (current.planApproval === null) {
+      return {
+        ok: false,
+        error: "Cannot store briefs before the plan is approved.",
+        ledger: current,
+      };
+    }
+    return {
+      ok: true,
+      ledger: {
+        ...current,
+        briefs: body,
         patch: null,
         review: null,
         testPlan: null,
@@ -139,10 +166,10 @@ export function applyStage(
   }
 
   if (stage === "review") {
-    if (current.patch === null) {
+    if (current.briefs === null && current.patch === null) {
       return {
         ok: false,
-        error: "Cannot store a review before a patch is stored.",
+        error: "Cannot store a review before briefs are stored.",
         ledger: current,
       };
     }

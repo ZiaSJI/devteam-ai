@@ -1,7 +1,7 @@
 import { prompt } from "@grok/agent-sdk";
 import { defineTool } from "@grok/agent-sdk/tools";
 import * as z from "zod/v4";
-import { isPlanTaskId, planProjectPath } from "../lib/project.js";
+import { briefProjectPath, isPlanTaskId, planProjectPath } from "../lib/project.js";
 import { emptyLedger, readLedger, workflowKey } from "../lib/workflow.js";
 
 export default defineTool({
@@ -22,6 +22,7 @@ export default defineTool({
       return {
         found: false as const,
         planPath: null,
+        briefIndexPath: null,
         ledger: emptyLedger(taskId),
       };
     }
@@ -29,6 +30,10 @@ export default defineTool({
     return {
       found: true as const,
       planPath: planPathFor(ledger.plan !== null),
+      briefIndexPath:
+        ledger.briefs !== null && isPlanTaskId(taskId)
+          ? briefProjectPath(taskId, "index.md")
+          : null,
       ledger,
     };
   },

@@ -15,6 +15,7 @@ import {
 } from "@grok/agent-sdk";
 
 const MAX_READ_BYTES = 1_000_000;
+const MAX_GREP_BYTES = 4_000_000;
 const SKIP_DIRS = new Set([
   ".git",
   ".hg",
@@ -144,7 +145,7 @@ export function diskFs(root: string): FileSystem {
           continue;
         }
         const bytes = await readInside(root, disk, entry.path);
-        if (bytes.byteLength > MAX_READ_BYTES || bytes.includes(0)) {
+        if (bytes.byteLength > MAX_GREP_BYTES || bytes.includes(0)) {
           continue;
         }
         const lines = bytes.toString("utf8").split(/\r?\n/);

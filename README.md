@@ -1,21 +1,22 @@
 # DevTeam AI
 
-DevTeam AI is a read-only change desk. Clone it, run it on your machine, and name any local project in chat. It can audit that repo with file evidence, or it can run a gated change packet: a Planner writes a plan, a Developer proposes a unified diff, and a Reviewer judges that diff. It then writes a test plan. It does not edit files and it does not run tests.
+DevTeam AI is a hub over the local projects on your machine. Ask one question. It finds which repos are involved, compares how each one works today, stores a plan, and after you approve it writes markdown briefs. Open each brief in Cursor and implement that repo there.
 
 Each person runs their own copy. Project lookup reads folders on the computer that is running the agent. A hosted link cannot see another person's disk.
 
 ## Jobs
 
-1. **Audit.** Ask whether a feature exists, where something lives, or whether a risk is present. The reply cites `path:line` from the named project.
-2. **Propose.** Describe a change. Read the plan. Reply with approval, or ask for changes. After you approve, the agent stores a proposed diff, a review, and a test plan with status `not run`. Apply the diff yourself if you accept it.
+1. **Audit.** Name one project and ask whether a feature exists, where something lives, or whether a risk is present. The reply cites `path:line` from that repo.
+2. **Hub.** Ask which projects a behavior touches, or describe a change that may span apps and an API. The hub lists local projects, searches them, and stores a plan. Reply with approval, or ask for changes.
+3. **Cursor briefs.** After you approve, the hub writes `index.md` and one markdown brief per affected repo. A Reviewer judges those briefs. Open each brief in Cursor. The hub does not edit the target repos and does not run tests.
 
-"Approve" continues to the next role. It does not write the workspace.
+"Approve" continues to the briefs. It does not write the workspace.
 
 ## What you need
 
 - Node 22.13 or newer
 - A Cursor account, because model turns use that login
-- The target project already on your disk
+- The target projects already on your disk
 
 ## Clone and run
 
@@ -34,12 +35,20 @@ The playground lists every model on the signed-in Cursor account. On a chat, the
 
 ## Find a local project
 
-By default the agent searches your `Desktop` and nested folders up to three levels down. Name the project in chat. You do not need to restart.
+By default the agent searches these folders under your home directory, when they exist: `Desktop`, `Documents`, `Projects`, `Developer`, `dev`, `src`, `code`, and `work`. It looks up to three levels down. A folder counts as a project when it has `.git`, `package.json`, `composer.json`, `build.gradle`, `pubspec.yaml`, or an `.xcodeproj`. Name the project in chat, or ask a question that may span several repos. You do not need to restart.
 
-Example audit:
+Start with the sample counter, then name a project that exists on your machine:
 
 ```text
-Check the falls android beanstalk project and say whether delete-account exists.
+Which local projects can you see?
+```
+
+```text
+Check the my-app project and say whether account deletion exists.
+```
+
+```text
+Account deletion has to change. Which local projects does this touch?
 ```
 
 If your projects live somewhere else, set extra search folders before starting `dev`. Use absolute paths. Separate more than one path with `:` on macOS or Linux, or `;` on Windows.
@@ -64,7 +73,7 @@ On the sample counter:
 Add a subtract method to the counter and a test for it.
 ```
 
-On a real project, name the project and ask an audit question, or describe the change in that project's own files.
+On real projects, ask which local repos a behavior touches, or name one project and ask an audit question. After you approve a plan, download the briefs from the playground artifacts and open each one in Cursor.
 
 ## Checks that do not need a model
 
@@ -73,7 +82,18 @@ From the repo root:
 ```bash
 npx --yes "@grok/agent-sdk@0.7.8" validate --dir .
 npx tsc --noEmit
-npx --yes "@grok/agent-sdk@0.7.8" tool call record_stage --dir . --input '{"taskId":"counter-subtract","stage":"patch","body":"diff"}'
+npx --yes "@grok/agent-sdk@0.7.8" tool call list_local_projects --dir . --input '{}'
+npx --yes "@grok/agent-sdk@0.7.8" tool call record_stage --dir . --input '{"taskId":"counter-subtract","stage":"briefs","body":"index","files":[{"name":"index.md","body":"index"},{"name":"counter.md","body":"brief"}]}'
 ```
 
-The patch call fails until a plan is stored and approved.
+The briefs call fails until a plan is stored and approved.
+
+Portable evals do not need any particular repo on disk:
+
+```bash
+npx --yes "@grok/agent-sdk@0.7.8" eval --dir . --tag portable
+```
+
+## Share with someone else
+
+If the GitHub repository is private, grant that person access first. Then send them this repository. They clone it, sign in with their own Cursor account, and run it on their computer. They should put their projects in one of the default search folders, or set `DEVTEAM_SEARCH_ROOTS`. A hosted playground link cannot read their disk.

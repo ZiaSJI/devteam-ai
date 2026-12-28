@@ -1,7 +1,13 @@
 import { prompt } from "@grok/agent-sdk";
 import { defineTool } from "@grok/agent-sdk/tools";
 import * as z from "zod/v4";
-import { planFileName, planProjectPath } from "../lib/project.js";
+import {
+  briefFilePath,
+  briefProjectPath,
+  isBriefFileName,
+  planFileName,
+  planProjectPath,
+} from "../lib/project.js";
 import {
   applyStage,
   artifactKey,
@@ -10,6 +16,15 @@ import {
   readLedger,
   workflowKey,
 } from "../lib/workflow.js";
+
+const briefFileSchema = z.object({
+  name: z
+    .string()
+    .min(1)
+    .max(84)
+    .refine(isBriefFileName, "Brief file names must be a slug ending in .md."),
+  body: z.string().min(1).max(40_000),
+});
 
 const inputSchema = z.object({
   taskId: z
@@ -20,6 +35,7 @@ const inputSchema = z.object({
   stage: z.enum([
     "plan",
     "plan_approval",
+    "briefs",
     "patch",
     "review",
     "test_plan",
@@ -28,20 +44,29 @@ const inputSchema = z.object({
     .string()
     .min(1)
     .max(80_000)
-    .describe("The plan, approval note, unified diff, review, or test plan."),
+    .describe("The plan, approval note, brief index, review, or test plan."),
+  files: z
+    .array(briefFileSchema)
+    .min(2)
+    .max(13)
+    .optional()
+    .describe(
+      "Required for stage briefs. Include index.md and one markdown brief per affected repo.",
+    ),
 });
 
 export default defineTool({
   description: prompt`
     Store one DevTeam AI stage for this session.
-    Order is plan, then plan_approval, then patch, then review, then test_plan.
+    Order is plan, then plan_approval, then briefs, then review.
     A new plan clears every later stage.
-    A patch is rejected until plan_approval is stored.
-    A review is rejected until a patch is stored.
-    A test plan is rejected until a review is stored.
+    Briefs are rejected until plan_approval is stored.
+    A review is rejected until briefs are stored.
     Call plan_approval only after the user approves in a later message.
-    Stage plan writes plans/<taskId>.md in the project. Later stages refresh that file from the stored plan.
-    Reviewer reads that file. This tool does not edit source files.
+    Stage plan writes plans/<taskId>.md.
+    Stage briefs writes plans/briefs/<taskId>/index.md and one file per repo.
+    Pass files with index.md and each repo brief. body is the index text.
+    Reviewer reads those files. This tool does not edit source files.
   `,
   inputSchema,
   effect: "write",
@@ -51,7 +76,16 @@ export default defineTool({
     taskId,
     stage,
   }),
-  async execute({ taskId, stage, body }, ctx) {
+  async execute({ taskId, stage, body, files }, ctx) {
+    if (stage === "briefs") {
+      const names = new Set((files ?? []).map((file) => file.name));
+      if (!files || !names.has("index.md")) {
+        throw new Error(
+          "Stage briefs needs files that include index.md and one brief per affected repo.",
+        );
+      }
+    }
+
     const key = workflowKey(ctx.session.id, taskId);
     const current = readLedger(await ctx.host.kv.get(key), taskId);
     const result = applyStage(current, stage, body);
@@ -66,6 +100,24 @@ export default defineTool({
       });
     }
 
+    const briefPaths: string[] = [];
+    if (stage === "briefs" && files) {
+      for (const file of files) {
+        await ctx.host.files.write(briefFilePath(taskId, file.name), file.body, {
+          scope: { kind: "session", sessionId: ctx.session.id },
+        });
+        briefPaths.push(briefProjectPath(taskId, file.name));
+        await ctx.artifacts.tag({
+          kind: "briefs",
+          key: `${artifactKey(ctx.session.id, taskId, "briefs")}:${file.name}`,
+          title: `${file.name} for ${taskId}`,
+          data: { taskId, body: file.body, status: "stored" },
+          contents: file.body,
+          contentType: "text/markdown",
+        });
+      }
+    }
+
     await ctx.host.kv.put(key, result.ledger);
     const storedKind = artifactKindFor(stage);
     if (storedKind) {
@@ -77,6 +129,7 @@ export default defineTool({
       });
     }
     const hadBody: Record<string, string | null> = {
+      briefs: current.briefs,
       patch: current.patch,
       review: current.review,
       "test-plan": current.testPlan,
@@ -97,6 +150,7 @@ export default defineTool({
       stage,
       taskId,
       planPath,
+      briefPaths,
       ledger: result.ledger,
     };
   },

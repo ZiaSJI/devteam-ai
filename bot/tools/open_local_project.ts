@@ -7,7 +7,7 @@ export default defineTool({
   description: prompt`
     Open one local project folder for this session, read-only.
     Call this when the user names a folder on this computer.
-    path may be an absolute directory, or a folder name such as falls-android-beanstalk.
+    path may be an absolute directory, or a folder name from list_local_projects or find_local_project.
     This tool does not edit files.
   `,
   inputSchema: z.object({

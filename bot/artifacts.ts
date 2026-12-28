@@ -10,7 +10,12 @@ const stageData = z.object({
 export default defineArtifacts({
   kinds: {
     plan: {
-      description: "Implementation plan the user must approve before coding.",
+      description: "Implementation plan the user must approve before briefs are written.",
+      schema: stageData,
+    },
+    briefs: {
+      description:
+        "Cursor markdown packet: index.md plus one brief per affected repo. Not applied to source files.",
       schema: stageData,
     },
     patch: {
@@ -18,7 +23,7 @@ export default defineArtifacts({
       schema: stageData,
     },
     review: {
-      description: "Independent review of the proposed diff.",
+      description: "Independent review of the stored Cursor briefs.",
       schema: stageData,
     },
     "test-plan": {
